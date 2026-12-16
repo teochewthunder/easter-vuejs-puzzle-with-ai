@@ -12,12 +12,12 @@
     	
     $data = [];
     //$data["model"] = "dall-e-2";
-    $data["model"] = "gpt-image-2.5-flare";
+    $data["model"] = "gpt-image-2.6-flare";
     $data["prompt"] = "A picture of Easter eggs.";
     $data["n"] = 1;
     $data["size"] = "1024x1024";
     //$data["response_format"] = "url";
-    $data["output_format"] => "png";
+    $data["output_format"] = "png";
 
     $curl = curl_init($url);
     curl_setopt($curl, CURLOPT_POST, 1);
@@ -34,9 +34,16 @@
     //$result = json_decode($result);
     //$imgeURL = $result->data[0]->url;
 
-    $result = json_decode($response, true);
+    $result = json_decode($result, true);
     // GPT image models return base64 image data in $result['data'][0]['b64_json']
     $imageBase64 = $result["data"][0]["b64_json"] ?? null;
+    
+if (!$imageBase64) {
+    echo "<pre>";
+    print_r($result); // Shows the exact OpenAI API error
+    echo "</pre>";
+    exit;
+}
     
     curl_close($curl);	
 ?>
