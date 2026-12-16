@@ -1,5 +1,5 @@
 <?php
-    $key = "sk-xxx";
+	$key = "sk-xxx";
     $org = "org-FUOhDblZb1pxvaY6YylF54gl";
     $url = 'https://api.openai.com/v1/images/generations';  
     
@@ -11,11 +11,13 @@
     ];
     	
     $data = [];
-    $data["model"] = "dall-e-2";
+    //$data["model"] = "dall-e-2";
+    $data["model"] = "gpt-image-2.5-flare";
     $data["prompt"] = "A picture of Easter eggs.";
     $data["n"] = 1;
     $data["size"] = "1024x1024";
-    $data["response_format"] = "url";
+    //$data["response_format"] = "url";
+    $data["output_format"] => "png";
 
     $curl = curl_init($url);
     curl_setopt($curl, CURLOPT_POST, 1);
@@ -29,8 +31,12 @@
         echo 'Error:' . curl_error($curl);
     } 
 
-    $result = json_decode($result);
-    $imgeURL = $result->data[0]->url;
+    //$result = json_decode($result);
+    //$imgeURL = $result->data[0]->url;
+
+    $result = json_decode($response, true);
+    // GPT image models return base64 image data in $result['data'][0]['b64_json']
+    $imageBase64 = $result["data"][0]["b64_json"] ?? null;
     
     curl_close($curl);	
 ?>
@@ -94,7 +100,7 @@
 			{
 				width: 100%;
 				height: 100%;
-				background-image: url(<?php echo $imgeURL; ?>);
+				background-image: url("data:image/png;base64,<?php echo $imageBase64; ?>");
 				background-repeat: no-repeat;
 				background-size: 500px 500px;
 			}
